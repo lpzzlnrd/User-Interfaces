@@ -32,11 +32,11 @@ describe("materia", () => {
     const res = await request(app).get("/api/course").expect(200);
     expect(res.body.course).toEqual({
       name: "Métodos Cuantitativos",
-      code: "Por publicar",
+      code: "MCU08304 · 308C1",
       description: expect.stringContaining("Bienvenidos a la asignatura"),
       professorName: "Ing. Argenis Rodríguez",
       professorEmail: "rodarge32@gmail.com",
-      schedule: "Por publicar",
+      schedule: "4 h semanales: 2 de teoría y 2 de laboratorio",
       bannerTitle: "Métodos Cuantitativos",
       bannerSubtitle: expect.any(String),
       bannerUrl: expect.stringMatching(/^\/uploads\/banner\/[0-9a-f-]{36}\.webp$/),
@@ -51,9 +51,13 @@ describe("materia", () => {
       { id: 2, title: "Procesos de llegadas y de servicios.", description: null, position: 2 },
       { id: 3, title: "Tiempos entre llegadas y tiempos entre servicios.", description: null, position: 3 },
     ]);
-    expect(rest.map((unit) => [unit.number, unit.title, unit.isPublished, unit.topics.length])).toEqual(
-      [2, 3, 4, 5, 6].map((number) => [number, "Título por publicar", false, 0]),
-    );
+    expect(rest.map((unit) => [unit.number, unit.title, unit.isPublished, unit.topics.length])).toEqual([
+      [2, "Teoría de Inventarios", true, 4],
+      [3, "Simulación", false, 4],
+      [4, "Programación Entera", false, 4],
+      [5, "Programación Dinámica", false, 4],
+      [6, "Optimización de Modelos no Lineales", false, 5],
+    ]);
   });
 
   it("GET /api/course trae materia, unidades y temas en una sola consulta (sin N+1)", async () => {
@@ -150,10 +154,11 @@ describe("unidades", () => {
 
   it("edita una unidad y devuelve sus temas", async () => {
     const res = await professor
-      .put("/api/units/2")
+      .put("/api/units/3")
       .send({ title: "Programación lineal", isPublished: true })
       .expect(200);
-    expect(res.body).toMatchObject({ id: 2, number: 2, title: "Programación lineal", isPublished: true, topics: [] });
+    expect(res.body).toMatchObject({ id: 3, number: 3, title: "Programación lineal", isPublished: true });
+    expect(res.body.topics).toHaveLength(4);
 
     const withTopics = await professor.put("/api/units/1").send({ number: 10 }).expect(200);
     expect(withTopics.body.number).toBe(10);
@@ -177,7 +182,8 @@ describe("unidades", () => {
   it("elimina una unidad y sus temas en cascada", async () => {
     await professor.delete("/api/units/1").expect(204);
     expect(await db.$count(units)).toBe(5);
-    expect(await db.$count(topics)).toBe(0);
+    expect(await db.$count(topics, eq(topics.unitId, 1))).toBe(0);
+    expect(await db.$count(topics)).toBe(21);
     await professor.delete("/api/units/1").expect(404);
   });
 
@@ -213,13 +219,17 @@ describe("temas", () => {
       .send({ title: "Modelo M/M/1", description: "Un servidor, llegadas de Poisson" })
       .expect(201);
     expect(res.body).toEqual({
-      id: 4,
+      id: 25,
       title: "Modelo M/M/1",
       description: "Un servidor, llegadas de Poisson",
       position: 4,
     });
 
-    const first = await professor.post("/api/units/2/topics").send({ title: "Introducción", description: "" }).expect(201);
+    const unit = await professor.post("/api/units").send({ title: "Borrador" }).expect(201);
+    const first = await professor
+      .post(`/api/units/${unit.body.id}/topics`)
+      .send({ title: "Introducción", description: "" })
+      .expect(201);
     expect(first.body).toMatchObject({ position: 1, description: null });
 
     const missing = await professor.post("/api/units/999/topics").send({ title: "Sin unidad" }).expect(404);
