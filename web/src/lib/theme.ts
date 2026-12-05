@@ -289,7 +289,8 @@ export function deriveColors(colors: ThemeColors): DerivedColors {
 
 const FONT_FAMILY = /^[A-Za-z0-9_-]{1,40}$/;
 const FONT_URL = /^\/uploads\/[A-Za-z0-9._~\/-]+$/;
-const FONT_WEIGHT = /^\d{1,3}( \d{1,3})?$/;
+// Peso o rango de pesos de CSS (1 a 1000), por ejemplo "400" o "100 900".
+const FONT_WEIGHT = /^(?:1000|[1-9]\d{0,2})(?: (?:1000|[1-9]\d{0,2}))?$/;
 const FONT_FORMATS = new Set(["woff2", "woff", "truetype", "opentype"]);
 
 function isSafeFontFace(font: ThemeFontFace): boolean {

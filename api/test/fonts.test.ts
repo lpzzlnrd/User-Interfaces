@@ -6,7 +6,7 @@ import { app } from "../src/app.js";
 import { db } from "../src/db/index.js";
 import { fonts, users } from "../src/db/schema.js";
 import { pgErrorCode } from "../src/lib/errors.js";
-import { fileExists, filesIn, loginAs, resetDatabase, sampleFont, withSignature } from "./helpers.js";
+import { fileExists, filesIn, loginAs, resetDatabase, sampleFont, variableFont, withSignature } from "./helpers.js";
 
 let professor: Awaited<ReturnType<typeof loginAs>>;
 
@@ -189,6 +189,58 @@ describe("tipografías", () => {
       sizeSubtitle: "El tamaño del subtítulo debe estar entre 14 y 48",
       sizeParagraph: "El tamaño del párrafo debe ser un número",
     });
+  });
+
+  it("un tamaño vacío o null pide el dato en vez de tomarlo como 0", async () => {
+    const created = await uploadFont(await sampleFont(), "fuente.woff2", { sizeTitle: "", sizeSubtitle: "  " }).expect(400);
+    expect(created.body.error.fields).toEqual({
+      sizeTitle: "Ingresa el tamaño del título",
+      sizeSubtitle: "Ingresa el tamaño del subtítulo",
+    });
+
+    const missing = await professor
+      .post("/api/fonts")
+      .field("name", "Sin tamaños")
+      .attach("file", await sampleFont(), "fuente.woff2")
+      .expect(400);
+    expect(missing.body.error.fields).toEqual({
+      sizeTitle: "Ingresa el tamaño del título",
+      sizeSubtitle: "Ingresa el tamaño del subtítulo",
+      sizeParagraph: "Ingresa el tamaño del párrafo",
+    });
+
+    const updated = await professor.patch("/api/fonts/2").send({ sizeTitle: null, sizeParagraph: "" }).expect(400);
+    expect(updated.body.error.fields).toEqual({
+      sizeTitle: "Ingresa el tamaño del título",
+      sizeParagraph: "Ingresa el tamaño del párrafo",
+    });
+    // Los números enviados como texto se siguen aceptando.
+    const text = await professor.patch("/api/fonts/2").send({ sizeTitle: " 60 " }).expect(200);
+    expect(text.body.sizeTitle).toBe(60);
+    expect(await filesIn("fonts")).toHaveLength(2);
+  });
+
+  it("guarda el rango de pesos real de una fuente variable .ttf u .otf", async () => {
+    const ttf = await uploadFont(variableFont([0x00, 0x01, 0x00, 0x00], 100, 900), "variable.ttf").expect(201);
+    expect(ttf.body).toMatchObject({ format: "truetype", weightRange: "100 900" });
+    await professor.delete(`/api/fonts/${ttf.body.id}`).expect(204);
+
+    const otf = await uploadFont(variableFont("OTTO", 300, 800), "variable.otf").expect(201);
+    expect(otf.body).toMatchObject({ format: "opentype", weightRange: "300 800" });
+    await professor.delete(`/api/fonts/${otf.body.id}`).expect(204);
+
+    // Sin eje wght, con datos dañados o fuera de rango queda el peso normal.
+    const cases: [Buffer, string][] = [
+      [withSignature([0x00, 0x01, 0x00, 0x00]), "estatica.ttf"],
+      [variableFont([0x00, 0x01, 0x00, 0x00], 100, 900, "wdth"), "ancho.ttf"],
+      [variableFont([0x00, 0x01, 0x00, 0x00], 100, 900).subarray(0, 40), "cortada.ttf"],
+      [variableFont([0x00, 0x01, 0x00, 0x00], 0, 1200), "fuera-de-rango.ttf"],
+    ];
+    for (const [file, filename] of cases) {
+      const res = await uploadFont(file, filename).expect(201);
+      expect(res.body.weightRange, filename).toBe("400");
+      await professor.delete(`/api/fonts/${res.body.id}`).expect(204);
+    }
   });
 
   it("permite como máximo 3 tipografías (409) sin dejar archivos huérfanos", async () => {

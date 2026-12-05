@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "../db/index.js";
 import { COURSE_ID, fonts, users } from "../db/schema.js";
 import { HttpError } from "../lib/errors.js";
+import { readWeightRange } from "../lib/font-weight.js";
 import { toFont } from "../lib/serializers.js";
 import { assertFontFile, fontUpload, removeUpload, saveUpload } from "../lib/uploads.js";
 import { integer, parseId, partialUpdate, text } from "../lib/validation.js";
@@ -70,6 +71,7 @@ fontsRouter.post("/", fontUpload, async (req, res) => {
           courseId: COURSE_ID,
           filePath,
           format: file.format,
+          weightRange: readWeightRange(file.data, file.format),
           isActive: total === 0,
           createdBy: req.user!.id,
         })
