@@ -175,6 +175,12 @@ describe("unidades", () => {
     const invalid = await professor.put("/api/units/1").send({ number: 0, isPublished: "sí" }).expect(400);
     expect(Object.keys(invalid.body.error.fields).sort()).toEqual(["isPublished", "number"]);
 
+    // Un número vacío se pide, no se toma como 0.
+    for (const number of [null, ""]) {
+      const blank = await professor.put("/api/units/1").send({ number }).expect(400);
+      expect(blank.body.error.fields.number, JSON.stringify(number)).toBe("Ingresa el número de la unidad");
+    }
+
     await professor.put("/api/units/999").send({ title: "No existe" }).expect(404);
     await professor.put("/api/units/abc").send({ title: "No existe" }).expect(404);
   });
@@ -185,6 +191,40 @@ describe("unidades", () => {
     expect(await db.$count(topics, eq(topics.unitId, 1))).toBe(0);
     expect(await db.$count(topics)).toBe(21);
     await professor.delete("/api/units/1").expect(404);
+  });
+
+  it("al eliminar una unidad renumera las restantes sin huecos", async () => {
+    const order = async () =>
+      ((await request(app).get("/api/course").expect(200)).body.units as UnitBody[]).map((unit) => [
+        unit.id,
+        unit.number,
+        unit.position,
+      ]);
+
+    await professor.delete("/api/units/2").expect(204);
+    expect(await order()).toEqual([
+      [1, 1, 1],
+      [3, 2, 2],
+      [4, 3, 3],
+      [5, 4, 4],
+      [6, 5, 5],
+    ]);
+
+    // Respeta el orden actual (no el id) y una unidad nueva queda al final.
+    await professor.put("/api/units/order").send({ ids: [6, 5, 4, 3, 1] }).expect(204);
+    await professor.delete("/api/units/4").expect(204);
+    expect(await order()).toEqual([
+      [6, 1, 1],
+      [5, 2, 2],
+      [3, 3, 3],
+      [1, 4, 4],
+    ]);
+    const created = await professor.post("/api/units").send({ title: "Nueva" }).expect(201);
+    expect(created.body).toMatchObject({ number: 5, position: 5 });
+
+    // Un id inexistente responde 404 y no cambia nada.
+    await professor.delete("/api/units/4").expect(404);
+    expect((await order()).map(([, number]) => number)).toEqual([1, 2, 3, 4, 5]);
   });
 
   it("reordena y renumera las unidades", async () => {

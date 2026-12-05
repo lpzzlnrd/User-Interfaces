@@ -19,13 +19,32 @@ export function email(label = "El correo") {
   return text(label, 160).toLowerCase().pipe(z.email("Ingresa un correo válido"));
 }
 
+// Los formularios multipart envían texto: "" y null cuentan como campo vacío
+// (no como 0) y el resto se convierte a número.
+function toNumberInput(value: unknown) {
+  if (value === null) {
+    return undefined;
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return trimmed === "" ? undefined : Number(trimmed);
+  }
+  return value;
+}
+
 export function integer(label: string, min: number, max: number) {
   const range = `${label} debe estar entre ${min} y ${max}`;
-  return z.coerce
-    .number({ error: `${label} debe ser un número` })
-    .int(`${label} debe ser un número entero`)
-    .min(min, range)
-    .max(max, range);
+  return z.preprocess(
+    toNumberInput,
+    z
+      .number({
+        error: (issue) =>
+          issue.input === undefined ? `Ingresa ${lowerFirst(label)}` : `${label} debe ser un número`,
+      })
+      .int(`${label} debe ser un número entero`)
+      .min(min, range)
+      .max(max, range),
+  );
 }
 
 const hasValues = (data: object) => Object.values(data).some((value) => value !== undefined);

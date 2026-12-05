@@ -1,4 +1,4 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod";
 import { db } from "../db/index.js";
@@ -86,11 +86,27 @@ unitsRouter.put("/:id", async (req, res) => {
 
 unitsRouter.delete("/:id", async (req, res) => {
   const id = parseId(req.params.id, NOT_FOUND);
-  // Los temas se borran en cascada (ON DELETE CASCADE).
-  const [row] = await db.delete(units).where(eq(units.id, id)).returning({ id: units.id });
-  if (!row) {
-    throw new HttpError(404, NOT_FOUND);
-  }
+  await db.transaction(async (tx) => {
+    // Bloquea las unidades de la materia, como al reordenar, para que dos
+    // eliminaciones a la vez no se crucen al renumerar.
+    await tx.select({ id: units.id }).from(units).where(eq(units.courseId, COURSE_ID)).for("update");
+    // Los temas se borran en cascada (ON DELETE CASCADE).
+    const [row] = await tx
+      .delete(units)
+      .where(and(eq(units.id, id), eq(units.courseId, COURSE_ID)))
+      .returning({ id: units.id });
+    if (!row) {
+      throw new HttpError(404, NOT_FOUND);
+    }
+    // Las que quedan se renumeran en su orden actual, sin huecos (I, II, III…).
+    await tx.execute(sql`
+      update ${units} set number = t.ord, position = t.ord
+      from (
+        select id, row_number() over (order by position, id) as ord
+        from ${units} where course_id = ${COURSE_ID}
+      ) as t
+      where ${units.id} = t.id and (${units.number} <> t.ord or ${units.position} <> t.ord)`);
+  });
   res.status(204).end();
 });
 
