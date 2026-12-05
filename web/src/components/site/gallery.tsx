@@ -60,10 +60,11 @@ export function Gallery({
             />
           ))
         ) : (
-          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          // 2 columnas desde móvil para no alargar la página; 3 en escritorio.
+          <ul className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-5 lg:grid-cols-3 lg:gap-6">
             {sorted.map((image, i) => (
               <li key={image.id}>
-                <figure className="group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-xs transition-shadow duration-300 hover:shadow-lg">
+                <figure className="group relative flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-xs transition-shadow duration-300 hover:shadow-lg sm:rounded-2xl">
                   <button
                     type="button"
                     onClick={() => setIndex(i)}
@@ -75,20 +76,23 @@ export function Gallery({
                       src={image.url}
                       alt={image.caption || image.title}
                       fill
-                      sizes="(min-width: 1280px) 384px, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, 92vw"
+                      sizes="(min-width: 1280px) 384px, (min-width: 1024px) 31vw, 46vw"
                       className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                     />
                     <span
                       aria-hidden="true"
-                      className="glass-dark absolute top-3 right-3 grid size-10 place-items-center rounded-full opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100"
+                      className="glass-dark absolute top-2 right-2 grid size-9 place-items-center rounded-full opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100 sm:top-3 sm:right-3 sm:size-10"
                     >
                       <Expand className="size-4.5" />
                     </span>
                   </button>
-                  <figcaption className="flex flex-1 flex-col gap-1 px-5 pt-4 pb-5">
-                    <span className="font-semibold leading-snug">{image.title}</span>
+                  <figcaption className="flex flex-1 flex-col gap-1 px-3 pt-2.5 pb-3 sm:px-5 sm:pt-4 sm:pb-5">
+                    <span className="text-[0.95rem] leading-snug font-semibold sm:text-paragraph">{image.title}</span>
                     {image.caption ? (
-                      <span className="text-small text-muted-foreground">{image.caption}</span>
+                      // En móvil el pie se acorta; completo en el visor y desde sm.
+                      <span className="line-clamp-3 text-small text-muted-foreground sm:line-clamp-none">
+                        {image.caption}
+                      </span>
                     ) : null}
                   </figcaption>
                   {renderImageActions ? renderImageActions(image, i) : null}
