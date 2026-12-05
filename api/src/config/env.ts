@@ -14,7 +14,10 @@ const envSchema = z.object({
     .min(1)
     .default("postgres://postgres:postgres@localhost:5433/metodos_cuantitativos"),
   CORS_ORIGIN: z.string().min(1).default("http://localhost:3000"),
-  JWT_SECRET: z.string().min(32).default("secreto-de-desarrollo-cambiar-en-produccion"),
+  // Debe coincidir con el de la web, que verifica el mismo JWT.
+  JWT_SECRET: z.string().min(32).default("dev-secret-metodos-cuantitativos"),
+  // Solo con HTTPS; en local todo corre sobre http://localhost.
+  COOKIE_SECURE: z.stringbool().default(false),
   UPLOADS_DIR: z.string().min(1).default("uploads"),
 });
 
