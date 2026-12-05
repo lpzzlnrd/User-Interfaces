@@ -1,0 +1,28 @@
+# Dependencias
+node_modules/
+
+# Builds
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Archivos subidos
+uploads/
+
+# Logs
+*.log
+
+# Varios
+coverage/
+.vercel/
+.DS_Store
+Thumbs.db
+*.pem
