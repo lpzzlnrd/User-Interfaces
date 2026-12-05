@@ -30,4 +30,4 @@ Todas las fuentes se distribuyen bajo la [SIL Open Font License 1.1](https://ope
 
 ## Contenido
 
-Los textos de la materia, las unidades y los temas provienen del aula virtual de Métodos Cuantitativos del Ing. Argenis Rodríguez. Las unidades II a VI figuran como "Título por publicar", igual que en el aula.
+Los textos de la materia, las unidades y los temas provienen del aula virtual de Métodos Cuantitativos del Ing. Argenis Rodríguez y de la planificación del período 2026-4CR publicada en ella. Las unidades I y II están publicadas en el aula; las III a VI aún están ocultas allí, así que el seed las carga sin publicar.
