@@ -20,26 +20,30 @@ const seedFonts = [
   { name: "Fraunces", file: "fraunces-latin-wght-normal.woff2", isActive: false },
 ];
 
-// Contenido tomado del aula de la materia (diseno/contenido-aula.json).
+// Contenido tomado del aula virtual de la materia y de su planificación del período 2026-4CR.
 const seedCourse = {
   name: "Métodos Cuantitativos",
-  code: "Por publicar",
+  code: "MCU08304 · 308C1",
   description:
     "Bienvenidos a la asignatura de Métodos Cuantitativos. En este espacio se publica la teoría, los ejercicios y las recomendaciones del semestre.\n\n" +
+    "Competencia de la unidad curricular: seleccionar y adaptar de manera efectiva las metodologías cuantitativas adecuadas a diferentes contextos, promoviendo el razonamiento lógico y el pensamiento crítico en la toma de decisiones basadas en datos.\n\n" +
     "Te invito a participar de forma activa en las actividades asignadas. Si tienes alguna duda o inquietud, expresa tu pregunta en el foro o escribe al correo del profesor.",
   professorName: "Ing. Argenis Rodríguez",
   professorEmail: "rodarge32@gmail.com",
-  schedule: "Por publicar",
+  schedule: "4 h semanales: 2 de teoría y 2 de laboratorio",
   bannerTitle: "Métodos Cuantitativos",
   bannerSubtitle: "Aula virtual de la asignatura: teoría, ejercicios y recomendaciones del semestre.",
   bannerOverlay: 35,
 };
 const bannerFile = "banner-metodos-cuantitativos.webp";
 
+// Las unidades I y II están publicadas en el aula; las III a VI siguen ocultas,
+// así que quedan sin publicar (el profesor las publica desde el modo edición).
 const seedUnits = [
   {
     title: "Teoría de Líneas de espera",
-    description: "Teoría de colas de espera",
+    description:
+      "Sistemas de colas: cómo llegan los clientes, cómo se los atiende y cuánto esperan. Semanas 2 a 4, del 23/11/2026 al 12/12/2026.",
     isPublished: true,
     topics: [
       "Conceptos básicos: línea de espera (cola), canal de servicio, fuente, disciplina de servicio.",
@@ -47,13 +51,67 @@ const seedUnits = [
       "Tiempos entre llegadas y tiempos entre servicios.",
     ],
   },
-  // Unidades II a VI: aún sin publicar en el aula.
-  ...Array.from({ length: 5 }, () => ({
-    title: "Título por publicar",
-    description: "",
+  {
+    title: "Teoría de Inventarios",
+    description:
+      "Modelos para decidir cuánto pedir y cuándo hacerlo, con demanda conocida o aleatoria. Semanas 5 y 6, del 14/12/2026 al 16/01/2027.",
+    isPublished: true,
+    topics: [
+      "Modelos determinísticos: modelo de un solo artículo con demanda constante.",
+      "Modelo con quiebre de precios.",
+      "Modelo de varios artículos con restricciones.",
+      "Modelos probabilísticos: demanda normal y tiempo de entrega constante.",
+    ],
+  },
+  {
+    title: "Simulación",
+    description:
+      "Modelos de computadora que imitan sistemas reales para estudiar su comportamiento. Semanas 7 y 8, del 18/01/2027 al 30/01/2027.",
     isPublished: false,
-    topics: [] as string[],
-  })),
+    topics: [
+      "Concepto e importancia de la simulación.",
+      "Simulación discreta y simulación continua.",
+      "Mecánica de la simulación.",
+      "Programas de computadora usados en simulación.",
+    ],
+  },
+  {
+    title: "Programación Entera",
+    description:
+      "Problemas de optimización lineal cuyas variables solo admiten valores enteros. Semanas 9 y 10, del 01/02/2027 al 13/02/2027.",
+    isPublished: false,
+    topics: [
+      "Modelos de Programación Entera Lineal.",
+      "Programación entera pura: ramificar y acotar.",
+      "Planos de corte.",
+      "Modelo de Programación entera.",
+    ],
+  },
+  {
+    title: "Programación Dinámica",
+    description:
+      "Problemas que se resuelven por etapas, encadenando decisiones óptimas. Semanas 11 y 12, del 15/02/2027 al 27/02/2027.",
+    isPublished: false,
+    topics: [
+      "Introducción a la Programación dinámica.",
+      "Modelos de Programación dinámica.",
+      "Determinación de la ruta más corta.",
+      "Modelo de Volumen-Carga.",
+    ],
+  },
+  {
+    title: "Optimización de Modelos no Lineales",
+    description:
+      "Máximos y mínimos de funciones no lineales de una y varias variables, con y sin restricciones. Semanas 13 a 15, del 01/03/2027 al 20/03/2027.",
+    isPublished: false,
+    topics: [
+      "Métodos clásicos de optimización de modelos no lineales.",
+      "Modelos de una variable: diferenciación, puntos estacionarios, máximos, mínimos y puntos de inflexión.",
+      "Modelos de varias variables: derivación parcial.",
+      "Método de Gradiente.",
+      "Método de Lagrange para modelos no lineales con restricciones.",
+    ],
+  },
 ];
 
 // Pies de foto de recursos/imagenes/creditos.json (créditos en docs/creditos.md).
