@@ -86,10 +86,13 @@ export function RegisterForm() {
     } catch (error) {
       setPending(false);
       if (error instanceof ApiError) {
-        if (error.fields) setErrors((current) => ({ ...current, ...error.fields }));
-        if (error.status === 409 && !error.fields) {
-          setErrors((current) => ({ ...current, email: error.message }));
-          document.getElementById("registro-email")?.focus();
+        // Errores por campo (por ejemplo, el correo ya registrado): se muestran
+        // junto al campo y el foco va al primero, sin repetir el aviso general.
+        const fieldErrors = error.fields ?? (error.status === 409 ? { email: error.message } : null);
+        const first = fieldErrors ? FIELD_ORDER.find((field) => fieldErrors[field]) : undefined;
+        if (fieldErrors && first) {
+          setErrors((current) => ({ ...current, ...fieldErrors }));
+          document.getElementById(`registro-${first}`)?.focus();
           return;
         }
         setFormError(error.message);

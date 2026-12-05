@@ -26,7 +26,7 @@ export type DeleteTarget =
 
 type DeleteDialogProps = {
   target: DeleteTarget | null;
-  /** Unidades actuales en orden, para renumerar las siguientes al borrar una. */
+  /** Unidades actuales en orden, para avisar si las siguientes cambian de número. */
   units: Unit[];
   onClose: () => void;
   onDeleted: (target: DeleteTarget) => void;
@@ -69,24 +69,15 @@ function copy(target: DeleteTarget, units: Unit[]) {
   }
 }
 
-async function remove(target: DeleteTarget, units: Unit[]) {
+// Al eliminar una unidad, la API renumera las siguientes en la misma transacción.
+function remove(target: DeleteTarget) {
   switch (target.kind) {
     case "image":
-      await galleryApi.remove(target.image.id);
-      return;
+      return galleryApi.remove(target.image.id);
     case "topic":
-      await topicsApi.remove(target.topic.id);
-      return;
-    case "unit": {
-      await unitsApi.remove(target.unit.id);
-      // Renumera las que quedan para no dejar huecos (I, II, IV…).
-      const rest = units.filter((unit) => unit.id !== target.unit.id).map((unit) => unit.id);
-      const needsRenumber = units.findIndex((unit) => unit.id === target.unit.id) < units.length - 1;
-      if (rest.length > 0 && needsRenumber) {
-        await unitsApi.reorder(rest).catch(() => undefined);
-      }
-      return;
-    }
+      return topicsApi.remove(target.topic.id);
+    case "unit":
+      return unitsApi.remove(target.unit.id);
   }
 }
 
@@ -119,7 +110,7 @@ export function DeleteDialog({ target, units, onClose, onDeleted, onStale }: Del
     if (!shown || deleting) return;
     setDeleting(true);
     try {
-      await remove(shown, units);
+      await remove(shown);
       notify.success(successMessage(shown).title, { description: successMessage(shown).description });
       onDeleted(shown);
       onClose();
