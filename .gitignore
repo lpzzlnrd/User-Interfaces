@@ -17,6 +17,11 @@ next-env.d.ts
 # Archivos subidos
 uploads/
 
+# Resultados de las pruebas e2e (Playwright)
+test-results/
+playwright-report/
+blob-report/
+
 # Logs
 *.log
 
