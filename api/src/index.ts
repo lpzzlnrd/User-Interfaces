@@ -1,15 +1,20 @@
-import { mkdirSync } from "node:fs";
 import { app } from "./app.js";
 import { env } from "./config/env.js";
 import { pool } from "./db/index.js";
 import { runMigrations } from "./db/migrate.js";
+import { seedIfEmpty } from "./db/seeder.js";
+import { ensureUploadDirs } from "./lib/uploads.js";
 
-mkdirSync(env.UPLOADS_DIR, { recursive: true });
+ensureUploadDirs();
 
 try {
   await runMigrations();
+  const seeded = await seedIfEmpty();
+  if (seeded.length > 0) {
+    console.log(`Base vacía: se cargaron los datos iniciales (${seeded.join(", ")})`);
+  }
 } catch (error) {
-  console.error("No se pudieron aplicar las migraciones:", error);
+  console.error("No se pudo preparar la base de datos:", error);
   process.exit(1);
 }
 

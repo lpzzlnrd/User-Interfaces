@@ -14,6 +14,7 @@ COPY package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY drizzle ./drizzle
+COPY seed ./seed
 RUN mkdir -p uploads && chown node:node uploads
 USER node
 EXPOSE 4000
