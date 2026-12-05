@@ -371,6 +371,25 @@ export function themeVariables(
   };
 }
 
+/** Solo las variables de color (--theme-*), para la vista previa de una paleta. */
+export function colorVariables(colors: ThemeColors): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(themeVariables(colors)).filter(([name]) => name.startsWith("--theme-")),
+  );
+}
+
+/** Solo las variables de tipografía (fuente y tamaños), para la vista previa de una fuente. */
+export function typographyVariables(
+  fontFamily: string | null,
+  scale: TypeScale = DEFAULT_TYPE_SCALE,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(themeVariables(DEFAULT_COLORS, scale, fontFamily)).filter(
+      ([name]) => name === "--font-body" || name.startsWith("--fs-"),
+    ),
+  );
+}
+
 export function cssVariablesBlock(vars: Record<string, string>, selector = ":root"): string {
   const body = Object.entries(vars)
     .map(([name, value]) => `${name}:${value}`)

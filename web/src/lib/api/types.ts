@@ -24,6 +24,8 @@ export type Font = {
   sizeParagraph: number;
   isActive: boolean;
   createdAt: string;
+  /** Nombre de quien la registró; null si esa cuenta ya no existe. */
+  createdByName: string | null;
 };
 
 export type Settings = {

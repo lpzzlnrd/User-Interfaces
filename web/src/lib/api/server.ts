@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
-import type { CourseData, GalleryImage, Settings } from "./types";
+import type { CourseData, Font, GalleryImage, Settings } from "./types";
 
 const API_URL = (process.env.API_URL ?? "http://localhost:4000").replace(/\/+$/, "");
 
@@ -33,6 +33,8 @@ export async function serverGet<T>(path: string, timeoutMs = 4000): Promise<T | 
 export const getSettings = cache(() => serverGet<Settings>("/settings", 2500));
 export const getCourse = cache(() => serverGet<CourseData>("/course"));
 export const getGallery = cache(() => serverGet<GalleryImage[]>("/gallery"));
+/** Tipografías registradas (solo profesor; la cookie viaja con la petición). */
+export const getFonts = cache(() => serverGet<Font[]>("/fonts"));
 
 /** Sesión actual a partir de la cookie (verificada con JWT_SECRET). */
 export const getSession = cache(async () => {
