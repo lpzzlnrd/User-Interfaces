@@ -3,10 +3,10 @@ import type { NextConfig } from "next";
 // Los rewrites se fijan durante el build; en Docker API_URL llega como build arg.
 const apiUrl = process.env.API_URL ?? "http://localhost:4000";
 
+// Sin cacheComponents: cada página se renderiza por petición y el layout
+// inyecta el tema guardado antes de pintar (sin parpadeo de colores).
 const nextConfig: NextConfig = {
   output: "standalone",
-  cacheComponents: true,
-  partialPrefetching: true,
   // Evita que next dev genere archivos adicionales en el proyecto.
   agentRules: false,
   experimental: {
