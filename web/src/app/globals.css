@@ -122,6 +122,8 @@
 
     --radius: 0.625rem;
     --header-offset: 6.5rem;
+    /* Fuente del sitio ya resuelta: el panel de apariencia la usa en sus vistas previas. */
+    --font-site: var(--font-body);
     color-scheme: var(--theme-scheme);
   }
 
@@ -219,6 +221,113 @@
       background-color: rgb(18 14 10 / 0.92);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
+    }
+  }
+
+  /*
+   * Panel de apariencia: tokens neutros propios para que un color o una fuente
+   * mal elegidos en la vista previa no afecten la legibilidad del propio editor.
+   */
+  .appearance-chrome {
+    --theme-primary: #4d5b23;
+    --theme-secondary: #374151;
+    --theme-accent: #d9a441;
+    --theme-background: #ffffff;
+    --theme-text: #111827;
+    --theme-surface: #f3f4f6;
+    --theme-raised: #ffffff;
+    --theme-border: #e5e7eb;
+    --theme-input: #8b929d;
+    --theme-muted: #4b5563;
+    --theme-hover: #f1f2f4;
+    --theme-on-primary: #ffffff;
+    --theme-on-secondary: #ffffff;
+    --theme-on-accent: #121212;
+    --theme-primary-text: #4d5b23;
+    --theme-secondary-text: #374151;
+    --theme-dark: #111827;
+    --theme-on-dark: #ffffff;
+    --theme-on-dark-muted: #d1d5db;
+    --theme-ring: #2563eb;
+    --theme-ring-on-dark: #93c5fd;
+    --theme-danger: #b42318;
+    --theme-scheme: light;
+    --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-sans: var(--font-body);
+    --font-serif: var(--font-body);
+    --font-heading: var(--font-body);
+    --fs-title: 56;
+    --fs-subtitle: 22;
+    --fs-paragraph: 17;
+    color-scheme: light;
+    color: var(--theme-text);
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  /* Vidrio del panel: más opaco que .glass porque contiene mucho texto. */
+  .glass-panel {
+    background-color: color-mix(in oklab, #ffffff 86%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(1.6);
+    backdrop-filter: blur(22px) saturate(1.6);
+    border: 1px solid rgb(17 24 39 / 0.1);
+    box-shadow:
+      0 24px 60px -20px rgb(0 0 0 / 0.35),
+      0 2px 6px rgb(0 0 0 / 0.06),
+      inset 0 1px 0 rgb(255 255 255 / 0.7);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-panel {
+      background-color: #f9fafb;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-panel {
+      background-color: #f9fafb;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* Muestra de color: el input nativo se ve como un cuadro del color elegido. */
+  .color-swatch {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .color-swatch::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  .color-swatch::-webkit-color-swatch {
+    border: 0;
+    border-radius: inherit;
+  }
+
+  .color-swatch::-moz-color-swatch {
+    border: 0;
+    border-radius: inherit;
+  }
+
+  /* Resalta un instante la fila recién agregada a una tabla. */
+  .row-highlight {
+    animation: row-highlight 2.4s ease-out;
+  }
+
+  @keyframes row-highlight {
+    0%,
+    35% {
+      background-color: rgb(217 164 65 / 0.28);
+    }
+    100% {
+      background-color: transparent;
     }
   }
 
