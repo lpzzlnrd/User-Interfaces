@@ -1,44 +1,37 @@
 "use client"
 
-import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
+// Tema claro fijo: los colores salen de las variables del sitio.
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
-
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme="light"
       className="toaster group"
+      position="bottom-right"
+      closeButton
       icons={{
-        success: (
-          <CircleCheckIcon className="size-4" />
-        ),
-        info: (
-          <InfoIcon className="size-4" />
-        ),
-        warning: (
-          <TriangleAlertIcon className="size-4" />
-        ),
-        error: (
-          <OctagonXIcon className="size-4" />
-        ),
-        loading: (
-          <Loader2Icon className="size-4 animate-spin" />
-        ),
+        success: <CircleCheckIcon className="size-5 text-[#15803D]" />,
+        info: <InfoIcon className="size-5 text-primary-text" />,
+        warning: <TriangleAlertIcon className="size-5 text-[#B45309]" />,
+        error: <OctagonXIcon className="size-5 text-destructive" />,
+        loading: <Loader2Icon className="size-5 animate-spin" />,
       }}
       style={
         {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
+          "--normal-bg": "var(--theme-raised)",
+          "--normal-text": "var(--theme-text)",
+          "--normal-border": "var(--theme-border)",
+          "--border-radius": "calc(var(--radius) * 1.4)",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          toast: "cn-toast font-sans gap-3! text-[0.95rem]! shadow-lg!",
+          title: "font-semibold!",
+          description: "text-muted-foreground! text-sm!",
+          closeButton: "bg-raised! border-border!",
         },
       }}
       {...props}
