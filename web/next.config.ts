@@ -1,0 +1,31 @@
+import type { NextConfig } from "next";
+
+// Los rewrites se fijan durante el build; en Docker API_URL llega como build arg.
+const apiUrl = process.env.API_URL ?? "http://localhost:4000";
+
+const nextConfig: NextConfig = {
+  output: "standalone",
+  cacheComponents: true,
+  partialPrefetching: true,
+  // Evita que next dev genere archivos adicionales en el proyecto.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+  async rewrites() {
+    return [
+      { source: "/api/:path*", destination: `${apiUrl}/api/:path*` },
+      { source: "/uploads/:path*", destination: `${apiUrl}/uploads/:path*` },
+    ];
+  },
+};
+
+export default nextConfig;

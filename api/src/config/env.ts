@@ -1,0 +1,28 @@
+import { existsSync } from "node:fs";
+import { z } from "zod";
+
+// En desarrollo se puede usar un archivo api/.env; las variables ya definidas tienen prioridad.
+if (existsSync(".env")) {
+  process.loadEnvFile(".env");
+}
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  PORT: z.coerce.number().int().positive().default(4000),
+  DATABASE_URL: z
+    .string()
+    .min(1)
+    .default("postgres://postgres:postgres@localhost:5433/metodos_cuantitativos"),
+  CORS_ORIGIN: z.string().min(1).default("http://localhost:3000"),
+  JWT_SECRET: z.string().min(32).default("secreto-de-desarrollo-cambiar-en-produccion"),
+  UPLOADS_DIR: z.string().min(1).default("uploads"),
+});
+
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error(`Variables de entorno inválidas:\n${z.prettifyError(parsed.error)}`);
+  process.exit(1);
+}
+
+export const env = parsed.data;
