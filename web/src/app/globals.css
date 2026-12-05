@@ -331,6 +331,109 @@
     }
   }
 
+  /*
+   * Modo edición del profesor: cada zona muestra un contorno punteado al
+   * pasar el mouse o con el foco (sólido si su editor está abierto) y una
+   * pestaña "Editar …" que acompaña el desplazamiento bajo el header.
+   * Colores fijos del editor (azul) para que no dependan del tema elegido.
+   */
+  .edit-zone {
+    --zone-line: #2563eb;
+  }
+
+  .edit-zone[data-tone="dark"] {
+    --zone-line: #93c5fd;
+  }
+
+  .edit-zone::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    outline: 3px dashed transparent;
+    outline-offset: -6px;
+    transition: outline-color 150ms ease;
+  }
+
+  .edit-zone[data-editing]:hover::after,
+  .edit-zone[data-editing]:focus-within::after {
+    outline-color: var(--zone-line);
+  }
+
+  .edit-zone[data-selected]::after {
+    outline-style: solid;
+    outline-color: var(--zone-line);
+  }
+
+  /* Riel sin alto propio: la pestaña queda pegada bajo el header mientras la zona está a la vista. */
+  .edit-zone-rail {
+    position: sticky;
+    top: calc(var(--header-offset) + 0.25rem);
+    z-index: 31;
+    display: flex;
+    justify-content: flex-end;
+    height: 2.75rem;
+    margin-bottom: -2.75rem;
+    pointer-events: none;
+  }
+
+  .edit-zone-tab {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 1rem 1.125rem;
+    border-radius: 999px;
+    background-color: #1d4ed8;
+    color: #ffffff;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow:
+      0 10px 24px -8px rgb(29 78 216 / 0.6),
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 0 0 1px rgb(255 255 255 / 0.35);
+    opacity: 0;
+    transform: translateY(-0.25rem);
+    transition:
+      opacity 150ms ease,
+      transform 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .edit-zone-tab:hover {
+    background-color: #1e40af;
+  }
+
+  .edit-zone-tab:focus-visible {
+    outline-color: var(--zone-line);
+    outline-offset: 3px;
+  }
+
+  .edit-zone[data-editing]:hover .edit-zone-tab,
+  .edit-zone[data-editing]:focus-within .edit-zone-tab,
+  .edit-zone[data-selected] .edit-zone-tab {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Pantallas táctiles o angostas: sin hover, las pestañas y un contorno suave quedan visibles. */
+  @media (hover: none), (max-width: 767px) {
+    .edit-zone-tab {
+      opacity: 1;
+      transform: none;
+    }
+
+    .edit-zone[data-editing]:not([data-selected]):not(:focus-within)::after {
+      outline-color: color-mix(in srgb, var(--zone-line) 45%, transparent);
+    }
+  }
+
   /* Zonas oscuras (footer) y sobre fotos: el anillo de foco cambia de color. */
   .scope-dark {
     --theme-ring: var(--theme-ring-on-dark);

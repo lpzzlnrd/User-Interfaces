@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AppearanceLauncher } from "@/components/professor/appearance/appearance-launcher";
-import { ClassroomPage } from "@/components/site/classroom-page";
-import { ProfessorModeBar } from "@/components/site/professor-mode-bar";
+import { ProfessorView } from "@/components/professor/editing/professor-view";
 import { getCourse, getFonts, getGallery, getSession, getSettings } from "@/lib/api/server";
 import { homeForRole } from "@/lib/roles";
 import { DEFAULT_COLORS } from "@/lib/theme";
@@ -24,13 +23,11 @@ export default async function ProfessorPage() {
   ]);
 
   return (
-    <ClassroomPage
+    <ProfessorView
       session={session}
       data={data}
       gallery={gallery ?? []}
       headerActions={<AppearanceLauncher colors={settings?.colors ?? DEFAULT_COLORS} fonts={fonts} />}
-      headerNotice={<ProfessorModeBar />}
-      welcomeMessage="Así ven la materia tus estudiantes. Con el botón Apariencia cambias los colores y la tipografía del sitio."
     />
   );
 }

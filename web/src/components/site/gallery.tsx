@@ -17,6 +17,8 @@ type GalleryProps = {
   actions?: ReactNode;
   /** Controles extra sobre cada imagen; requiere un componente cliente como padre. */
   renderImageActions?: (image: GalleryImage, index: number) => ReactNode;
+  /** Reemplaza el estado vacío (por ejemplo, con un llamado a la acción del profesor). */
+  emptyState?: ReactNode;
   className?: string;
 };
 
@@ -26,6 +28,7 @@ export function Gallery({
   description = "Fotografías que acompañan los temas del curso. Toca una imagen para verla en grande.",
   actions,
   renderImageActions,
+  emptyState,
   className,
 }: GalleryProps) {
   const [index, setIndex] = useState<number | null>(null);
@@ -48,12 +51,14 @@ export function Gallery({
         />
 
         {sorted.length === 0 ? (
-          <EmptyState
-            className="mt-10"
-            icon={ImageOff}
-            title="Todavía no hay imágenes en la galería"
-            description="Cuando el profesor agregue fotografías de la materia, aparecerán aquí."
-          />
+          (emptyState ?? (
+            <EmptyState
+              className="mt-10"
+              icon={ImageOff}
+              title="Todavía no hay imágenes en la galería"
+              description="Cuando el profesor agregue fotografías de la materia, aparecerán aquí."
+            />
+          ))
         ) : (
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {sorted.map((image, i) => (

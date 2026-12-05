@@ -19,6 +19,8 @@ type UnitsContentProps = {
   /** Controles por unidad y por tema; requieren un componente cliente como padre. */
   renderUnitActions?: (unit: Unit) => ReactNode;
   renderTopicActions?: (topic: Topic, unit: Unit) => ReactNode;
+  /** Reemplaza el estado vacío (por ejemplo, con un llamado a la acción del profesor). */
+  emptyState?: ReactNode;
   className?: string;
 };
 
@@ -28,6 +30,7 @@ export function UnitsContent({
   actions,
   renderUnitActions,
   renderTopicActions,
+  emptyState,
   className,
 }: UnitsContentProps) {
   const published = units.filter((unit) => unit.isPublished);
@@ -61,16 +64,18 @@ export function UnitsContent({
         />
 
         {units.length === 0 ? (
-          <EmptyState
-            className="mt-10"
-            icon={NotebookText}
-            title="Aún no hay unidades"
-            description="El programa de la materia se publicará muy pronto."
-          />
+          (emptyState ?? (
+            <EmptyState
+              className="mt-10"
+              icon={NotebookText}
+              title="Aún no hay unidades"
+              description="El programa de la materia se publicará muy pronto."
+            />
+          ))
         ) : (
           <div className="mt-10 grid gap-8 lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-10">
             <nav aria-label="Índice del curso" className="hidden lg:block">
-              <div className="sticky top-28 rounded-2xl border bg-card p-4 shadow-xs">
+              <div className="sticky top-[calc(var(--header-offset)+0.5rem)] rounded-2xl border bg-card p-4 shadow-xs">
                 <p className="px-2 text-small font-semibold tracking-[0.12em] text-muted-foreground uppercase">
                   Índice del curso
                 </p>
@@ -165,7 +170,7 @@ export function UnitsContent({
                       id={unitAnchor(unit)}
                       className="group/unit scroll-mt-10 overflow-hidden rounded-2xl border bg-card shadow-xs transition-shadow data-[open]:shadow-md"
                     >
-                      <Accordion.Header className="m-0 flex items-stretch">
+                      <Accordion.Header className="m-0 flex flex-col items-stretch sm:flex-row">
                         <Accordion.Trigger className="flex min-w-0 flex-1 cursor-pointer items-center gap-4 p-4 text-left transition-colors hover:bg-accent/50 sm:p-5">
                           <UnitNumeral number={unit.number} size="lg" />
                           <span className="min-w-0 flex-1">
@@ -188,7 +193,10 @@ export function UnitsContent({
                           />
                         </Accordion.Trigger>
                         {renderUnitActions ? (
-                          <div className="flex items-center pr-3">{renderUnitActions(unit)}</div>
+                          // En móvil las acciones pasan a una fila propia para no angostar el título.
+                          <div className="flex items-center justify-end border-t border-dashed px-4 py-2 sm:border-0 sm:py-0 sm:pr-3 sm:pl-0">
+                            {renderUnitActions(unit)}
+                          </div>
                         ) : null}
                       </Accordion.Header>
                       <Accordion.Panel className="h-(--accordion-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0">
@@ -236,7 +244,7 @@ export function UnitsContent({
                       key={unit.id}
                       id={unitAnchor(unit)}
                       aria-label={`Unidad ${unit.number}: disponible próximamente`}
-                      className="flex scroll-mt-10 items-center gap-4 rounded-2xl border border-dashed border-input/70 p-4 sm:p-5"
+                      className="flex scroll-mt-10 flex-wrap items-center gap-4 rounded-2xl border border-dashed border-input/70 p-4 sm:flex-nowrap sm:p-5"
                     >
                       <UnitNumeral number={unit.number} locked size="lg" />
                       <div className="min-w-0 flex-1">
@@ -249,7 +257,9 @@ export function UnitsContent({
                           Disponible próximamente
                         </p>
                       </div>
-                      {renderUnitActions ? renderUnitActions(unit) : null}
+                      {renderUnitActions ? (
+                        <div className="-mb-1 flex w-full justify-end sm:mb-0 sm:w-auto">{renderUnitActions(unit)}</div>
+                      ) : null}
                     </article>
                   ),
                 )}
