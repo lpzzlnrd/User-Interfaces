@@ -147,4 +147,4 @@ Eliminar la materia elimina en cascada su configuración, sus tipografías, sus 
 | `0000_initial_schema.sql` | Tablas, enum `user_role`, `CHECK`, columna generada `family`, índices y la cascada de temas. |
 | `0001_course_relations.sql` | Relaciona `site_settings`, `fonts`, `units` y `gallery_images` con `course` (`course_id`, `CASCADE`), agrega la autoría (`created_by`, `SET NULL`) y pasa los índices de orden y el de la fuente activa a ser por materia. Las filas existentes quedan en la materia 1 y sin autor. |
 
-Las rutas de archivos (`file_path`, `banner_image_path`, `image_path`) se guardan relativas a la carpeta de subidas (por ejemplo `fonts/<uuid>.woff2`) y la API las expone como `/uploads/...`.
+Las rutas de archivos (`file_path`, `banner_image_path`, `image_path`) se guardan relativas a la carpeta de subidas (por ejemplo `fonts/<uuid>.woff2`) y la API las expone como URLs del servidor de imágenes (`MEDIA_URL`, por defecto `http://localhost:8500/fonts/<uuid>.woff2`).

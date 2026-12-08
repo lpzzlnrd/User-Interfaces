@@ -24,11 +24,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Las imágenes subidas llegan ya listas desde el servidor de imágenes (puerto 8500),
+  // que el navegador consulta directo; dentro de Docker la web no lo alcanza por
+  // localhost, así que no pasan por el optimizador de Next.
+  images: {
+    unoptimized: true,
+  },
   async rewrites() {
-    return [
-      { source: "/api/:path*", destination: `${apiUrl}/api/:path*` },
-      { source: "/uploads/:path*", destination: `${apiUrl}/uploads/:path*` },
-    ];
+    return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }];
   },
 };
 

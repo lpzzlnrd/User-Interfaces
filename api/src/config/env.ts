@@ -19,6 +19,11 @@ const envSchema = z.object({
   // Solo con HTTPS; en local todo corre sobre http://localhost.
   COOKIE_SECURE: z.stringbool().default(false),
   UPLOADS_DIR: z.string().min(1).default("uploads"),
+  // URL pública del servidor de imágenes (contenedor media), que publica UPLOADS_DIR.
+  MEDIA_URL: z
+    .url({ protocol: /^https?$/ })
+    .default("http://localhost:8500")
+    .transform((url) => url.replace(/\/+$/, "")),
 });
 
 const parsed = envSchema.safeParse(process.env);

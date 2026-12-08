@@ -288,7 +288,9 @@ export function deriveColors(colors: ThemeColors): DerivedColors {
 /* Tipografía */
 
 const FONT_FAMILY = /^[A-Za-z0-9_-]{1,40}$/;
-const FONT_URL = /^\/uploads\/[A-Za-z0-9._~\/-]+$/;
+// URL del servidor de imágenes (http://localhost:8500/fonts/...); solo caracteres que no
+// puedan cerrar el url("...") de la regla CSS.
+const FONT_URL = /^https?:\/\/[A-Za-z0-9.-]+(?::\d{1,5})?\/[A-Za-z0-9._~\/-]+$/;
 // Peso o rango de pesos de CSS (1 a 1000), por ejemplo "400" o "100 900".
 const FONT_WEIGHT = /^(?:1000|[1-9]\d{0,2})(?: (?:1000|[1-9]\d{0,2}))?$/;
 const FONT_FORMATS = new Set(["woff2", "woff", "truetype", "opentype"]);

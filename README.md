@@ -53,7 +53,7 @@ Las capturas se generan con Playwright (`npm run capturas` en `e2e/`, con el sit
 - **Web:** Next.js 16 (App Router, TypeScript), Tailwind CSS 4, shadcn/ui (estilo `base-nova`, sobre Base UI), lucide-react y sonner.
 - **API:** Node.js 22, Express 5 y TypeScript, con Drizzle ORM, zod, bcryptjs, jose (JWT), multer, helmet, morgan, cors y cookie-parser.
 - **Base de datos:** PostgreSQL 17.
-- **Contenedores:** Docker Compose.
+- **Contenedores:** Docker Compose, con nginx como servidor de imágenes y tipografías.
 - **Pruebas:** vitest y supertest en la API; Playwright y axe-core de punta a punta.
 
 ## Cómo levantar el proyecto
@@ -66,26 +66,30 @@ Requisitos: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (i
 docker compose up --build
 ```
 
-Levanta tres contenedores: `db` (PostgreSQL), `api` (Express) y `web` (Next.js). La primera ejecución tarda unos minutos porque construye las imágenes. Al arrancar, la API aplica las migraciones pendientes y, si la base está vacía, carga los datos iniciales: cuentas de demostración, colores y tipografías por defecto, la materia con sus unidades y temas, el banner y la galería.
+Levanta cuatro contenedores: `db` (PostgreSQL), `api` (Express), `media` (nginx, servidor de imágenes y tipografías) y `web` (Next.js). La primera ejecución tarda unos minutos porque construye las imágenes. Al arrancar, la API aplica las migraciones pendientes y, si la base está vacía, carga los datos iniciales: cuentas de demostración, colores y tipografías por defecto, la materia con sus unidades y temas, el banner y la galería.
 
 | Servicio | URL |
 | --- | --- |
 | Web | http://localhost:3000 |
 | API | http://localhost:4000 |
 | Estado de la API | http://localhost:4000/api/health |
+| Imágenes y tipografías | http://localhost:8500 (por ejemplo `http://localhost:8500/gallery/<archivo>.webp`) |
+| Estado del servidor de imágenes | http://localhost:8500/health |
 | PostgreSQL | `localhost:5433` (usuario `postgres`, contraseña `postgres`, base `metodos_cuantitativos`) |
 
-La web reenvía las rutas `/api/*` y `/uploads/*` a la API, de modo que el navegador solo se comunica con `http://localhost:3000` (las cookies y las fuentes son del mismo origen).
+La web reenvía las rutas `/api/*` a la API, de modo que las cookies de sesión son del mismo origen. Las imágenes y las tipografías subidas no pasan por la API: las sirve el contenedor `media` en el puerto 8500, y la API devuelve sus URLs absolutas (`MEDIA_URL`). Así los archivos que suben los usuarios quedan en otro origen, aislados del sitio. `media` es de solo lectura y responde con CORS para que el navegador pueda cargar las fuentes.
 
-Para detener los servicios usa `docker compose down`. Los datos de la base y los archivos subidos se guardan en los volúmenes `db_data` y `uploads`, así que se conservan entre reinicios; `docker compose down -v` los elimina y el próximo arranque vuelve a cargar los datos iniciales.
+Los archivos subidos se guardan en la carpeta `api/uploads` del proyecto: la API la usa tanto en Docker como con `npm run dev`, y `media` la publica. Así la base y los archivos nunca quedan desincronizados aunque se alterne entre los dos modos.
+
+Para detener los servicios usa `docker compose down`. Los datos de la base se guardan en el volumen `db_data` y los archivos en `api/uploads`, así que se conservan entre reinicios. Para empezar de cero, ejecuta `docker compose down -v` y borra el contenido de `api/uploads`; el próximo arranque vuelve a cargar los datos iniciales.
 
 ### Desarrollo (recarga automática)
 
-Levanta solo la base de datos en Docker y ejecuta la API y la web con Node.js, cada una en su propia terminal:
+Levanta la base de datos y el servidor de imágenes en Docker, y ejecuta la API y la web con Node.js, cada una en su propia terminal:
 
 ```bash
-# Base de datos (PostgreSQL en el puerto 5433)
-docker compose up -d db
+# Base de datos (PostgreSQL en el puerto 5433) y servidor de imágenes (puerto 8500)
+docker compose up -d db media
 
 # API en http://localhost:4000
 cd api
@@ -234,7 +238,7 @@ API REST con JSON bajo `/api`. La sesión viaja en la cookie `token` (JWT HS256,
 | `PUT /api/gallery/:id` | Profesor | Edita el título o el pie de foto |
 | `DELETE /api/gallery/:id` | Profesor | Elimina una imagen y su archivo |
 
-Los errores tienen siempre la forma `{ "error": { "message": "...", "fields": { "campo": "..." } } }`, con mensajes en español; `fields` aparece cuando hay errores de validación por campo (un campo numérico vacío o `null` se informa como faltante, no como cero). Las tipografías aceptan `.ttf`, `.otf`, `.woff` y `.woff2` de hasta 5 MB, y las imágenes JPG, PNG o WebP de hasta 8 MB. La API valida la extensión y la firma del archivo, lo guarda con un nombre aleatorio en `uploads/fonts`, `uploads/gallery` o `uploads/banner`, y lo borra al eliminarlo o reemplazarlo. Si una fuente `.ttf` u `.otf` es variable (eje `wght` en la tabla `fvar`), se guarda su rango de pesos real, por ejemplo `100 900`; en las demás se usa `400`. Las URLs de archivos se devuelven como rutas relativas `/uploads/...`.
+Los errores tienen siempre la forma `{ "error": { "message": "...", "fields": { "campo": "..." } } }`, con mensajes en español; `fields` aparece cuando hay errores de validación por campo (un campo numérico vacío o `null` se informa como faltante, no como cero). Las tipografías aceptan `.ttf`, `.otf`, `.woff` y `.woff2` de hasta 5 MB, y las imágenes JPG, PNG o WebP de hasta 8 MB. La API valida la extensión y la firma del archivo, lo guarda con un nombre aleatorio en `api/uploads/fonts`, `api/uploads/gallery` o `api/uploads/banner`, y lo borra al eliminarlo o reemplazarlo. Si una fuente `.ttf` u `.otf` es variable (eje `wght` en la tabla `fvar`), se guarda su rango de pesos real, por ejemplo `100 900`; en las demás se usa `400`. Las URLs de archivos se devuelven absolutas, apuntando al servidor de imágenes: `MEDIA_URL` + la ruta del archivo, por ejemplo `http://localhost:8500/fonts/<archivo>.woff2`.
 
 ## Modelo de datos
 
@@ -248,7 +252,7 @@ Cada cambio de esquema es una migración versionada en `api/drizzle/`, generada 
 
 El proyecto funciona sin archivo `.env`, porque `docker-compose.yml` define valores por defecto. Para cambiarlos (por ejemplo, si un puerto está ocupado), copia `.env.example` como `.env` y edita los valores.
 
-`JWT_SECRET` se comparte entre la API, que firma el token de sesión, y la web, que lo verifica para proteger las vistas por rol; ambas usan el mismo valor por defecto. `COOKIE_SECURE=true` agrega el atributo `Secure` a la cookie y solo debe activarse si el sitio se sirve con HTTPS.
+`JWT_SECRET` se comparte entre la API, que firma el token de sesión, y la web, que lo verifica para proteger las vistas por rol; ambas usan el mismo valor por defecto. `MEDIA_URL` es la dirección con la que el navegador pide los archivos al contenedor `media` (por defecto `http://localhost:8500`); si cambias `MEDIA_PORT`, ajústala también. `COOKIE_SECURE=true` agrega el atributo `Secure` a la cookie y solo debe activarse si el sitio se sirve con HTTPS.
 
 ## Estructura de carpetas
 
@@ -277,6 +281,7 @@ El proyecto funciona sin archivo `.env`, porque `docker-compose.yml` define valo
 │   ├── support/             Sesión, avisos y restauración de datos
 │   └── playwright.config.ts
 ├── ejemplos/fuentes/        Tipografías de ejemplo para probar la carga
+├── media/nginx.conf         Servidor de imágenes y tipografías (puerto 8500)
 ├── web/                     Frontend (Next.js)
 │   ├── src/
 │   │   ├── app/             Páginas y layouts (App Router)

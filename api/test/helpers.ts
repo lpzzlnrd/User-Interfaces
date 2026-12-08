@@ -30,8 +30,13 @@ export async function loginAs(role: "profesor" | "estudiante") {
   return agent;
 }
 
+// Ruta en disco de un archivo a partir de la URL pública que devuelve la API.
+export function uploadPath(url: string) {
+  return path.join(uploadsRoot, new URL(url).pathname.replace(/^\//, ""));
+}
+
 export function fileExists(url: string) {
-  return existsSync(path.join(uploadsRoot, url.replace(/^\/uploads\//, "")));
+  return existsSync(uploadPath(url));
 }
 
 export async function filesIn(folder: UploadFolder) {
