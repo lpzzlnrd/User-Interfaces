@@ -99,7 +99,7 @@ export function UnitsContent({
                           )}
                         >
                           <UnitNumeral number={unit.number} locked={!unit.isPublished} size="sm" />
-                          <span className="min-w-0 flex-1 truncate">{unit.title}</span>
+                          <span className="line-clamp-2 min-w-0 flex-1 leading-snug">{unit.title}</span>
                           {!unit.isPublished ? (
                             <span className="sr-only">(disponible próximamente)</span>
                           ) : null}
