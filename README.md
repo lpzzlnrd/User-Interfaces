@@ -146,7 +146,7 @@ En `/login`, «Probar con una cuenta de demostración» completa el formulario c
 | Requisito | Dónde se cumple |
 | --- | --- |
 | Escoger una plantilla (debe de obtener como mínimo header) | Plantilla «Natural cálida» con header flotante translúcido: logo, secciones de la página y acceso o menú de la cuenta ([`site-header.tsx`](web/src/components/site/site-header.tsx)); en móvil, menú lateral ([`mobile-nav.tsx`](web/src/components/site/mobile-nav.tsx)). |
-| Banner (imagen representativa de la materia) | Banner con foto de análisis de datos, título y subtítulo ([`hero-banner.tsx`](web/src/components/site/hero-banner.tsx)); el profesor cambia la imagen, los textos y el oscurecido ([`banner-editor.tsx`](web/src/components/professor/editing/banner-editor.tsx)). |
+| Banner (imagen representativa de la materia) | Banner con la ilustración del aula virtual de la materia, título y subtítulo ([`hero-banner.tsx`](web/src/components/site/hero-banner.tsx)); el profesor cambia la imagen, los textos y el oscurecido ([`banner-editor.tsx`](web/src/components/professor/editing/banner-editor.tsx)). |
 | Galería de fotos | Galería de la materia con visor navegable con el teclado ([`gallery.tsx`](web/src/components/site/gallery.tsx), [`gallery-lightbox.tsx`](web/src/components/site/gallery-lightbox.tsx)); el profesor sube, edita, ordena y elimina fotos ([`gallery-editor.tsx`](web/src/components/professor/editing/gallery-editor.tsx)). |
 | Footer | Pie con datos de la materia, contacto del profesor y enlaces ([`site-footer.tsx`](web/src/components/site/site-footer.tsx)). |
 | Realizar login de registro: Rol profesor, rol estudiante | `/registro` con selector de rol ([`register-form.tsx`](web/src/components/auth/register-form.tsx), [`role-selector.tsx`](web/src/components/auth/role-selector.tsx)) y `/login` ([`login-form.tsx`](web/src/components/auth/login-form.tsx)). La API guarda el rol y entrega la sesión en una cookie con JWT ([`auth.ts`](api/src/routes/auth.ts)). |
@@ -273,7 +273,7 @@ El proyecto funciona sin archivo `.env`, porque `docker-compose.yml` define valo
 │   └── Dockerfile
 ├── docs/
 │   ├── capturas/            Capturas del README
-│   ├── creditos.md          Créditos de fotos y tipografías
+│   ├── creditos.md          Créditos de imágenes y tipografías
 │   └── diagrama-er.md       Diagrama entidad-relación
 ├── e2e/                     Pruebas de punta a punta (Playwright + axe)
 │   ├── tests/               Flujos de la evaluación y accesibilidad
@@ -297,7 +297,7 @@ El proyecto funciona sin archivo `.env`, porque `docker-compose.yml` define valo
 
 ## Créditos
 
-Las fotografías (CC0) y las tipografías (SIL Open Font License) se detallan en [docs/creditos.md](docs/creditos.md).
+Las ilustraciones del aula virtual, las fotografías (CC0) y las tipografías (SIL Open Font License) se detallan en [docs/creditos.md](docs/creditos.md).
 
 ## Licencia
 

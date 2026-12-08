@@ -103,7 +103,7 @@ export function SiteFooter({ courseName, course, links, user }: SiteFooterProps)
           <p>
             © {year} {courseName} · Aula virtual
           </p>
-          <p>Fotografías de Unsplash vía Wikimedia Commons, de dominio público (CC0).</p>
+          <p>Ilustraciones del aula virtual de la materia. Fotografías de Unsplash vía Wikimedia Commons (CC0).</p>
         </div>
       </div>
     </footer>
