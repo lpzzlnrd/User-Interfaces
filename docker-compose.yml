@@ -28,10 +28,13 @@ services:
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
       UPLOADS_DIR: /app/uploads
+      # URL pública del servidor de imágenes (contenedor media)
+      MEDIA_URL: ${MEDIA_URL:-http://localhost:${MEDIA_PORT:-8500}}
     ports:
       - "${API_PORT:-4000}:4000"
     volumes:
-      - uploads:/app/uploads
+      # La misma carpeta que usa la API con npm run dev y que publica media.
+      - ./api/uploads:/app/uploads
     healthcheck:
       test:
         - CMD
@@ -44,6 +47,21 @@ services:
       start_period: 20s
       start_interval: 2s
 
+  # Servidor de imágenes y tipografías subidas, aparte de la API.
+  media:
+    image: nginx:1.27-alpine
+    ports:
+      - "${MEDIA_PORT:-8500}:8500"
+    volumes:
+      - ./api/uploads:/srv/media:ro
+      - ./media/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8500/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
   web:
     build:
       context: ./web
@@ -51,6 +69,8 @@ services:
         API_URL: http://api:4000
     depends_on:
       api:
+        condition: service_healthy
+      media:
         condition: service_healthy
     environment:
       API_URL: http://api:4000
@@ -71,4 +91,3 @@ services:
 
 volumes:
   db_data:
-  uploads:
