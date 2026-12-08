@@ -47,7 +47,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
         </Link>
       </header>
 
-      <main id="contenido-principal" className="wrap flex flex-1 items-center justify-center py-8 sm:py-12">
+      <main id="contenido-principal" className="wrap flex flex-1 items-center justify-center py-6 sm:py-8">
         {children}
       </main>
     </div>

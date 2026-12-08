@@ -2,7 +2,7 @@
 
 import { Check, Circle, Loader2, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ApiError, authApi } from "@/lib/api/client";
@@ -37,7 +37,12 @@ function Requirement({ met, children }: { met: boolean; children: string }) {
   );
 }
 
-export function RegisterForm() {
+type RegisterFormProps = {
+  /** Encabezado de la página: en escritorio va en la columna izquierda, sobre el rol. */
+  intro?: ReactNode;
+};
+
+export function RegisterForm({ intro }: RegisterFormProps) {
   const router = useRouter();
   const [values, setValues] = useState({
     name: "",
@@ -106,80 +111,93 @@ export function RegisterForm() {
   const passwordsMatch = values.confirm.length > 0 && values.confirm === values.password;
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
-      {formError ? <FormAlert message={formError} /> : null}
+    // En escritorio, dos columnas: presentación y rol a la izquierda, datos a la derecha,
+    // para que el formulario completo entre en pantalla sin desplazarse.
+    <form
+      noValidate
+      onSubmit={handleSubmit}
+      className="grid gap-6 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-x-10"
+    >
+      <div className="flex flex-col gap-6">
+        {intro}
+        <RoleSelector
+          value={values.role}
+          onChange={(role) => update("role", role)}
+          error={errors.role}
+        />
+      </div>
 
-      <RoleSelector
-        value={values.role}
-        onChange={(role) => update("role", role)}
-        error={errors.role}
-      />
+      <div className="flex flex-col gap-5 lg:border-l lg:pl-10">
+        {formError ? <FormAlert message={formError} /> : null}
 
-      <TextField
-        id="registro-name"
-        label="Nombre completo"
-        name="name"
-        autoComplete="name"
-        placeholder="Por ejemplo, Ana Pérez"
-        value={values.name}
-        onChange={(event) => update("name", event.target.value)}
-        error={errors.name}
-      />
+        <TextField
+          id="registro-name"
+          label="Nombre completo"
+          name="name"
+          autoComplete="name"
+          placeholder="Por ejemplo, Ana Pérez"
+          value={values.name}
+          onChange={(event) => update("name", event.target.value)}
+          error={errors.name}
+        />
 
-      <TextField
-        id="registro-email"
-        label="Correo electrónico"
-        type="email"
-        name="email"
-        autoComplete="email"
-        inputMode="email"
-        placeholder="nombre@correo.com"
-        value={values.email}
-        onChange={(event) => update("email", event.target.value)}
-        error={errors.email}
-      />
+        <TextField
+          id="registro-email"
+          label="Correo electrónico"
+          type="email"
+          name="email"
+          autoComplete="email"
+          inputMode="email"
+          placeholder="nombre@correo.com"
+          value={values.email}
+          onChange={(event) => update("email", event.target.value)}
+          error={errors.email}
+        />
 
-      <TextField
-        id="registro-password"
-        label="Contraseña"
-        type={showPassword ? "text" : "password"}
-        name="password"
-        autoComplete="new-password"
-        value={values.password}
-        onChange={(event) => update("password", event.target.value)}
-        error={errors.password}
-        hint={<Requirement met={passwordLongEnough}>{`Mínimo ${PASSWORD_MIN} caracteres`}</Requirement>}
-        trailing={
-          <PasswordToggle visible={showPassword} onToggle={() => setShowPassword((v) => !v)} />
-        }
-      />
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+          <TextField
+            id="registro-password"
+            label="Contraseña"
+            type={showPassword ? "text" : "password"}
+            name="password"
+            autoComplete="new-password"
+            value={values.password}
+            onChange={(event) => update("password", event.target.value)}
+            error={errors.password}
+            hint={<Requirement met={passwordLongEnough}>{`Mínimo ${PASSWORD_MIN} caracteres`}</Requirement>}
+            trailing={
+              <PasswordToggle visible={showPassword} onToggle={() => setShowPassword((v) => !v)} />
+            }
+          />
 
-      <TextField
-        id="registro-confirm"
-        label="Confirmar contraseña"
-        type={showPassword ? "text" : "password"}
-        name="confirm"
-        autoComplete="new-password"
-        value={values.confirm}
-        onChange={(event) => update("confirm", event.target.value)}
-        error={errors.confirm}
-        hint={
-          values.confirm.length > 0 && !errors.confirm ? (
-            <Requirement met={passwordsMatch}>
-              {passwordsMatch ? "Las contraseñas coinciden" : "Las contraseñas aún no coinciden"}
-            </Requirement>
-          ) : undefined
-        }
-      />
+          <TextField
+            id="registro-confirm"
+            label="Confirmar contraseña"
+            type={showPassword ? "text" : "password"}
+            name="confirm"
+            autoComplete="new-password"
+            value={values.confirm}
+            onChange={(event) => update("confirm", event.target.value)}
+            error={errors.confirm}
+            hint={
+              values.confirm.length > 0 && !errors.confirm ? (
+                <Requirement met={passwordsMatch}>
+                  {passwordsMatch ? "Las contraseñas coinciden" : "Las contraseñas aún no coinciden"}
+                </Requirement>
+              ) : undefined
+            }
+          />
+        </div>
 
-      <Button type="submit" size="lg" className="mt-1 w-full" disabled={pending}>
-        {pending ? (
-          <Loader2 aria-hidden="true" className="animate-spin" />
-        ) : (
-          <UserPlus aria-hidden="true" />
-        )}
-        {pending ? "Creando tu cuenta…" : "Crear cuenta"}
-      </Button>
+        <Button type="submit" size="lg" className="mt-1 w-full" disabled={pending}>
+          {pending ? (
+            <Loader2 aria-hidden="true" className="animate-spin" />
+          ) : (
+            <UserPlus aria-hidden="true" />
+          )}
+          {pending ? "Creando tu cuenta…" : "Crear cuenta"}
+        </Button>
+      </div>
     </form>
   );
 }

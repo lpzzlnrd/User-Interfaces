@@ -1,7 +1,7 @@
 import { UserPlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AuthCard } from "@/components/auth/auth-card";
+import { AuthCard, AuthIntro } from "@/components/auth/auth-card";
 import { RegisterForm } from "@/components/auth/register-form";
 
 export const metadata: Metadata = {
@@ -11,9 +11,7 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <AuthCard
-      icon={UserPlus}
-      title="Crea tu cuenta"
-      description="Elige tu rol y completa tus datos. Solo toma un minuto."
+      wide
       footer={
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p>
@@ -28,7 +26,15 @@ export default function RegisterPage() {
         </div>
       }
     >
-      <RegisterForm />
+      <RegisterForm
+        intro={
+          <AuthIntro
+            icon={UserPlus}
+            title="Crea tu cuenta"
+            description="Elige tu rol y completa tus datos. Solo toma un minuto."
+          />
+        }
+      />
     </AuthCard>
   );
 }
