@@ -143,7 +143,7 @@ describe("roles", () => {
     }
     expect(await db.$count(fonts)).toBe(2);
     expect(await db.$count(units)).toBe(6);
-    expect(await db.$count(galleryImages)).toBe(8);
+    expect(await db.$count(galleryImages)).toBe(9);
   });
 
   it("sin sesión las rutas del profesor responden 401", async () => {
