@@ -35,7 +35,8 @@ const seedCourse = {
   bannerSubtitle: "Aula virtual de la asignatura: teoría, ejercicios y recomendaciones del semestre.",
   bannerOverlay: 35,
 };
-const bannerFile = "banner-metodos-cuantitativos.webp";
+// Ilustración del banner del aula, sin su texto (el título ya lo muestra el sitio).
+const bannerFile = "banner-aula-metodos-cuantitativos.webp";
 
 // Las unidades I y II están publicadas en el aula; las III a VI siguen ocultas,
 // así que quedan sin publicar (el profesor las publica desde el modo edición).
@@ -114,8 +115,14 @@ const seedUnits = [
   },
 ];
 
-// Pies de foto de recursos/imagenes/creditos.json (créditos en docs/creditos.md).
+// La primera imagen es del aula virtual; el resto son fotos CC0 con pies de foto
+// de recursos/imagenes/creditos.json (créditos en docs/creditos.md).
 const seedGallery = [
+  {
+    file: "galeria-00-linea-de-espera.webp",
+    title: "Línea de espera",
+    caption: "Los clientes llegan, esperan su turno en la cola y salen después de ser atendidos, como en la Unidad I.",
+  },
   {
     file: "galeria-01-graficas.webp",
     title: "Gráficas e infografías",

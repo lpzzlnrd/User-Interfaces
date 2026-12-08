@@ -25,7 +25,7 @@ type GalleryProps = {
 export function Gallery({
   images,
   title = "La materia en imágenes",
-  description = "Fotografías que acompañan los temas del curso. Toca una imagen para verla en grande.",
+  description = "Imágenes que acompañan los temas del curso. Toca una imagen para verla en grande.",
   actions,
   renderImageActions,
   emptyState,
