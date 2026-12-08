@@ -12,6 +12,7 @@ export default defineConfig({
       NODE_ENV: "test",
       DATABASE_URL: testDatabaseUrl,
       UPLOADS_DIR: testUploadsDir,
+      MEDIA_URL: "http://media.test",
     },
     testTimeout: 20_000,
     hookTimeout: 60_000,

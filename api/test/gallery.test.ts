@@ -24,7 +24,7 @@ describe("galería", () => {
     expect(res.body).toHaveLength(8);
     expect(res.body[0]).toEqual({
       id: 1,
-      url: expect.stringMatching(/^\/uploads\/gallery\/[0-9a-f-]{36}\.webp$/),
+      url: expect.stringMatching(/^http:\/\/media\.test\/gallery\/[0-9a-f-]{36}\.webp$/),
       title: "Gráficas e infografías",
       caption: "Informes con gráficas circulares y de barras sobre una mesa de trabajo.",
       position: 1,
@@ -41,7 +41,7 @@ describe("galería", () => {
       .expect(201);
     expect(res.body).toEqual({
       id: 9,
-      url: expect.stringMatching(/^\/uploads\/gallery\/[0-9a-f-]{36}\.webp$/),
+      url: expect.stringMatching(/^http:\/\/media\.test\/gallery\/[0-9a-f-]{36}\.webp$/),
       title: "Teoría de colas",
       caption: "Clientes esperando en una fila",
       position: 9,

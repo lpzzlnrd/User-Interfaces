@@ -1,4 +1,4 @@
-import type { Stream } from "node:stream";
+import { readFile } from "node:fs/promises";
 import { eq } from "drizzle-orm";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -6,7 +6,16 @@ import { app } from "../src/app.js";
 import { db } from "../src/db/index.js";
 import { fonts, users } from "../src/db/schema.js";
 import { pgErrorCode } from "../src/lib/errors.js";
-import { fileExists, filesIn, loginAs, resetDatabase, sampleFont, variableFont, withSignature } from "./helpers.js";
+import {
+  fileExists,
+  filesIn,
+  loginAs,
+  resetDatabase,
+  sampleFont,
+  uploadPath,
+  variableFont,
+  withSignature,
+} from "./helpers.js";
 
 let professor: Awaited<ReturnType<typeof loginAs>>;
 
@@ -22,13 +31,6 @@ const validColors = {
   background: "#F5F9FC",
   text: "#10243A",
 };
-
-// Lee la respuesta como Buffer para comparar el archivo servido.
-function binary(res: Stream, done: (error: Error | null, body: Buffer) => void) {
-  const chunks: Buffer[] = [];
-  res.on("data", (chunk: Buffer) => chunks.push(chunk));
-  res.on("end", () => done(null, Buffer.concat(chunks)));
-}
 
 function uploadFont(file: Buffer, filename: string, fields: Record<string, string | number> = {}) {
   const values = { name: "Merriweather", sizeTitle: 48, sizeSubtitle: 24, sizeParagraph: 18, ...fields };
@@ -48,7 +50,7 @@ describe("colores", () => {
         id: 1,
         name: "Lora",
         family: "fuente-1",
-        url: expect.stringMatching(/^\/uploads\/fonts\/[0-9a-f-]{36}\.woff2$/),
+        url: expect.stringMatching(/^http:\/\/media\.test\/fonts\/[0-9a-f-]{36}\.woff2$/),
         format: "woff2",
         weightRange: "100 900",
         sizeTitle: 56,
@@ -120,14 +122,14 @@ describe("tipografías", () => {
     expect(font.createdByName).toBeNull();
   });
 
-  it("sube una fuente válida, la deja inactiva y la sirve en /uploads", async () => {
+  it("sube una fuente válida, la deja inactiva y la guarda para el servidor de imágenes", async () => {
     const file = await sampleFont();
     const res = await uploadFont(file, "Merriweather-Regular.WOFF2").expect(201);
     expect(res.body).toEqual({
       id: 3,
       name: "Merriweather",
       family: "fuente-3",
-      url: expect.stringMatching(/^\/uploads\/fonts\/[0-9a-f-]{36}\.woff2$/),
+      url: expect.stringMatching(/^http:\/\/media\.test\/fonts\/[0-9a-f-]{36}\.woff2$/),
       format: "woff2",
       weightRange: "400",
       sizeTitle: 48,
@@ -137,11 +139,11 @@ describe("tipografías", () => {
       createdByName: "Profesor Demo",
       createdAt: expect.any(String),
     });
+    // El archivo queda en UPLOADS_DIR con la ruta de su URL pública, tal cual se subió.
     expect(fileExists(res.body.url)).toBe(true);
-
-    const served = await request(app).get(res.body.url).buffer(true).parse(binary).expect(200);
-    expect(served.headers["content-type"]).toBe("font/woff2");
-    expect(Buffer.compare(served.body as Buffer, file)).toBe(0);
+    expect(Buffer.compare(await readFile(uploadPath(res.body.url)), file)).toBe(0);
+    // La API ya no sirve archivos: eso le corresponde al contenedor media.
+    await request(app).get(new URL(res.body.url).pathname).expect(404);
   });
 
   it("detecta el formato por la firma del archivo", async () => {

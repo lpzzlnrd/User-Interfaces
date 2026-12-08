@@ -39,7 +39,7 @@ describe("materia", () => {
       schedule: "4 h semanales: 2 de teoría y 2 de laboratorio",
       bannerTitle: "Métodos Cuantitativos",
       bannerSubtitle: expect.any(String),
-      bannerUrl: expect.stringMatching(/^\/uploads\/banner\/[0-9a-f-]{36}\.webp$/),
+      bannerUrl: expect.stringMatching(/^http:\/\/media\.test\/banner\/[0-9a-f-]{36}\.webp$/),
       bannerOverlay: 35,
       updatedAt: expect.any(String),
     });
@@ -115,7 +115,7 @@ describe("materia", () => {
 
     const res = await professor.post("/api/course/banner").attach("image", await sampleImage(), "portada.webp").expect(200);
     const newUrl: string = res.body.course.bannerUrl;
-    expect(newUrl).toMatch(/^\/uploads\/banner\/[0-9a-f-]{36}\.webp$/);
+    expect(newUrl).toMatch(/^http:\/\/media\.test\/banner\/[0-9a-f-]{36}\.webp$/);
     expect(newUrl).not.toBe(oldUrl);
     expect(fileExists(newUrl)).toBe(true);
     expect(fileExists(oldUrl)).toBe(false);

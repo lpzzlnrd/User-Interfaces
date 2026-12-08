@@ -22,9 +22,10 @@ export function ensureUploadDirs() {
   }
 }
 
-// En la base se guarda la ruta relativa (fonts/abc.woff2); la API expone /uploads/...
+// En la base se guarda la ruta relativa (fonts/abc.woff2); los archivos los sirve
+// el contenedor media, así que la API devuelve su URL absoluta.
 export function uploadUrl(relativePath: string) {
-  return `/uploads/${relativePath}`;
+  return `${env.MEDIA_URL}/${relativePath}`;
 }
 
 export async function saveUpload(folder: UploadFolder, extension: string, data: Buffer) {
