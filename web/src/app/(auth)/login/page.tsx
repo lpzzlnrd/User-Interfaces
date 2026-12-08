@@ -1,7 +1,7 @@
 import { Info, LogIn } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AuthCard } from "@/components/auth/auth-card";
+import { AuthCard, AuthIntro } from "@/components/auth/auth-card";
 import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata: Metadata = {
@@ -14,9 +14,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <AuthCard
-      icon={LogIn}
-      title="Inicia sesión"
-      description="Entra con tu cuenta para ver el contenido completo de la materia."
+      intro={
+        <AuthIntro
+          icon={LogIn}
+          title="Inicia sesión"
+          description="Entra con tu cuenta para ver el contenido completo de la materia."
+        />
+      }
       notice={
         nextPath ? (
           <p className="flex items-start gap-2.5 rounded-xl bg-highlight/20 px-4 py-3 text-small">
