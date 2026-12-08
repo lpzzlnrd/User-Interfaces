@@ -34,7 +34,8 @@ export function SiteHeader({ courseName, links, user, actions, notice }: SiteHea
             href="#inicio"
             className="min-w-0 shrink rounded-xl px-1.5 py-1 transition-colors hover:bg-accent/60"
           >
-            <BrandMark name={courseName} />
+            {/* En móvil, con los botones del profesor, el nombre pasa a dos líneas en vez de cortarse. */}
+            <BrandMark name={courseName} wrap />
             <span className="sr-only">, ir al inicio</span>
           </a>
 

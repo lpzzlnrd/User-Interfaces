@@ -49,7 +49,7 @@ export function HeroBanner({
           fill
           preload
           sizes="100vw"
-          className="-z-30 object-cover object-[35%_center] md:object-[55%_center] lg:object-[70%_center]"
+          className="-z-30 object-cover object-[35%_center] md:object-[75%_center] lg:object-[70%_center]"
         />
       ) : (
         <div

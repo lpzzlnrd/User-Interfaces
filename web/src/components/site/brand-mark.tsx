@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 type BrandMarkProps = {
   name: string;
   tagline?: string;
-  /** Permite que el nombre ocupe dos líneas en lugar de cortarse. */
+  /** Permite que el nombre ocupe hasta dos líneas en lugar de cortarse. */
   wrap?: boolean;
   className?: string;
 };
@@ -23,7 +23,7 @@ export function BrandMark({ name, tagline, wrap = false, className }: BrandMarkP
         <span
           className={cn(
             "text-[1.06rem] font-bold tracking-[-0.01em]",
-            wrap ? "text-balance" : "truncate",
+            wrap ? "line-clamp-2 text-balance" : "truncate",
           )}
         >
           {name}
